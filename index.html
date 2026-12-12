@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirection vers le Quiz</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      text-align: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 440px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 28px;
+    }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Connexion au Quiz en cours...</h2>
+    <p id="status">Recherche du lien actif...</p>
+  </div>
+
+  <script>
+    async function redirectToQuiz() {
+      const statusEl = document.getElementById("status");
+      try {
+        const res = await fetch("./tunnel.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Fichier tunnel.json introuvable");
+        const data = await res.json();
+        const baseUrl = (data.url || "").trim().replace(/\/+$/, "");
+
+        if (!baseUrl) {
+          statusEl.textContent = "Le serveur n'est pas encore démarré. Réessaie dans quelques secondes.";
+          return;
+        }
+
+        const target = baseUrl + "/vote.html";
+        statusEl.innerHTML = 'Redirection vers <a href="' + target + '">' + target + "</a>";
+        window.location.replace(target);
+      } catch (err) {
+        statusEl.textContent = "Impossible de récupérer l'adresse du quiz pour le moment.";
+      }
+    }
+    redirectToQuiz();
+  </script>
+</body>
+</html>
